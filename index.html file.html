@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jogo Educativo: Governo Fernando Collor</title>
+  <style>
+    :root{--bg:#0f1724;--card:#0b1220;--accent:#60a5fa;--muted:#94a3b8}
+    body{font-family:Inter,Segoe UI,Arial;background:linear-gradient(180deg,#081029 0%, #071223 100%);color:#e6eef8;margin:0;padding:24px;}
+    .wrap{max-width:960px;margin:0 auto}
+    header{display:flex;align-items:center;gap:16px}
+    h1{margin:0;font-size:1.6rem}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,0.6);margin-top:18px}
+    .row{display:flex;gap:12px;flex-wrap:wrap}
+    button{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:10px 12px;border-radius:8px;color:inherit;cursor:pointer}
+    .primary{border-color:var(--accent);box-shadow:0 6px 18px rgba(96,165,250,0.08)}
+    .hidden{display:none}
+    .timeline{display:flex;gap:10px;margin:12px 0}
+    .box{padding:12px;border-radius:8px;background:rgba(255,255,255,0.02)}
+    .option{display:block;text-align:left;width:100%;margin:8px 0}
+    footer{margin-top:18px;color:var(--muted);font-size:0.9rem}
+    .score{font-weight:700;color:var(--accent)}
+    /* small screens */
+    @media(max-width:640px){header{flex-direction:column;align-items:flex-start} .row{flex-direction:column}}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64'><rect rx='12' width='64' height='64' fill='%2360a5fa'/><text x='50%' y='55%' font-size='28' font-family='Arial' fill='white' text-anchor='middle'>FC</text></svg>" alt="logo" width="64" height="64">
+      <div>
+        <h1>Jogo Educativo — Governo de Fernando Collor</h1>
+        <div style="color:var(--muted);font-size:0.95rem">Jogo interativo para aprender eventos e decisões do governo (1990–1992).</div>
+      </div>
+    </header>
+
+    <section class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;">
+        <div>
+          <strong>Instruções:</strong>
+          <div style="color:var(--muted)">Leia o contexto rápido, explore a linha do tempo e responda ao quiz. Cada acerto soma pontos; decisões no mini-simulador mostram impactos possíveis.</div>
+        </div>
+        <div style="text-align:right">
+          Pontuação: <span id="score" class="score">0</span>
+        </div>
+      </div>
+
+      <div class="timeline box" style="margin-top:16px">
+        <button class="primary" onclick="showPanel('intro')">Contexto rápido</button>
+        <button onclick="showPanel('timeline')">Linha do tempo</button>
+        <button onclick="showPanel('quiz')">Quiz</button>
+        <button onclick="showPanel('sim')">Mini-simulador</button>
+      </div>
+
+      <div id="panels">
+        <div id="intro" class="box" style="margin-top:12px">
+          <h3>Contexto rápido</h3>
+          <p>Este jogo apresenta, de forma educativa, temas centrais do governo de Fernando Collor: medidas econômicas de choque (conhecidas como Plano Collor), luta contra a inflação, a abertura econômica, e o processo de impeachment que terminou com sua saída. Explore os itens e depois teste seus conhecimentos no quiz.</p>
+        </div>
+
+        <div id="timeline" class="box hidden" style="margin-top:12px">
+          <h3>Linha do tempo (clique para ver detalhes)</h3>
+          <div class="row">
+            <button onclick="showEvent('1990-03')">15 Mar 1990 — Posse</button>
+            <button onclick="showEvent('1990-03-16')">16 Mar 1990 — Plano Collor (anúncio)</button>
+            <button onclick="showEvent('1991')">1991 — Relações e integração (Mercosul)</button>
+            <button onclick="showEvent('1992-09')">29 Set 1992 — Abertura do processo de impeachment</button>
+            <button onclick="showEvent('1992-12-29')">29–30 Dez 1992 — Renúncia e condenação</button>
+          </div>
+          <div id="eventDetail" style="margin-top:12px;color:var(--muted)"></div>
+        </div>
+
+        <div id="quiz" class="box hidden" style="margin-top:12px">
+          <h3>Quiz — Teste seus conhecimentos</h3>
+          <div id="questionArea"></div>
+          <div id="quizControls" style="margin-top:12px">
+            <button onclick="startQuiz()">Iniciar Quiz (5 perguntas)</button>
+          </div>
+        </div>
+
+        <div id="sim" class="box hidden" style="margin-top:12px">
+          <h3>Mini-simulador: escolha uma medida econômica</h3>
+          <p>Escolha uma abordagem e veja um resultado hipotético (educativo e simplificado):</p>
+          <div class="row">
+            <button class="option" onclick="simulate('choque')">Medida de choque (congelar ativos, controle rígido)</button>
+            <button class="option" onclick="simulate('gradual')">Plano gradual de ajuste</button>
+            <button class="option" onclick="simulate('fiscal')">Foco em ajuste fiscal e cortes</button>
+          </div>
+          <div id="simResult" style="margin-top:12px;color:var(--muted)"></div>
+        </div>
+
+      </div>
+
+      <footer>
+        <div style="margin-top:8px">Créditos: jogo educativo criado para fins de estudo e revisão histórica.</div>
+        <div style="color:var(--muted);margin-top:6px;font-size:0.88rem">Use com responsabilidade — verifique fontes históricas completas para aprofundar.</div>
+      </footer>
+    </section>
+  </div>
+
+  <script>
+    // Data simples para quiz and timeline
+    const events = {
+      '1990-03': '15 de março de 1990 — Fernando Collor é empossado como presidente da República.',
+      '1990-03-16': '16 de março de 1990 — Anúncio do Plano Collor (bloqueio temporário de ativos e medidas de choque).',
+      '1991': '1991 — Acordos regionais e participação na assinatura do Tratado de Assunção (Mercosul).',
+      '1992-09': '29 de setembro de 1992 — A Câmara dos Deputados aprova a abertura do processo de impeachment.',
+      '1992-12-29': '29 de dezembro de 1992 — Renúncia nas vésperas da votação final no Senado; o processo culmina com condenação e perda de direitos políticos.'
+    };
+
+    function showPanel(id){
+      document.querySelectorAll('#panels > div').forEach(d=>d.classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function showEvent(key){
+      const detail = events[key] || 'Evento não encontrado.';
+      document.getElementById('eventDetail').textContent = detail;
+    }
+
+    // Quiz
+    const quizData = [
+      {q:'Em que ano Fernando Collor assumiu a presidência?', a:['1989','1990','1991','1992'], correct:1},
+      {q:'Qual foi a medida econômica de choque mais lembrada de 1990?', a:['Plano Real','Plano Cruzado','Plano Collor','Plano Bresser'], correct:2},
+      {q:'O processo de impeachment foi oficialmente aberto em que mês de 1992?', a:['Março','Setembro','Dezembro','Outubro'], correct:1},
+      {q:'Qual foi um efeito imediato do bloqueio de ativos em 1990 (simplificado)?', a:['Aumento de liquidez','Redução temporária de circulação de dinheiro','Crescimento de crédito','Desvalorização zero'], correct:1},
+      {q:'Quem assumiu após a saída de Collor?', a:['Itamar Franco','Fernando Henrique Cardoso','Lula','José Sarney'], correct:0}
+    ];
+
+    let currentQ = 0; let score = 0;
+    function startQuiz(){
+      currentQ = 0; score = 0; document.getElementById('score').textContent = score; renderQuestion();
+    }
+    function renderQuestion(){
+      if(currentQ >= quizData.length){
+        document.getElementById('questionArea').innerHTML = `<div>Quiz concluído! Sua pontuação: <strong>${score}/${quizData.length}</strong></div>`;
+        document.getElementById('quizControls').innerHTML = '<button onclick="startQuiz()">Jogar novamente</button>';
+        return;
+      }
+      const q = quizData[currentQ];
+      let html = `<div><strong>Pergunta ${currentQ+1}:</strong> <div style="margin-top:8px">${q.q}</div></div>`;
+      html += '<div style="margin-top:10px">';
+      q.a.forEach((opt,i)=>{
+        html += `<button class="option" onclick="answer(${i})">${opt}</button>`;
+      });
+      html += '</div>';
+      document.getElementById('questionArea').innerHTML = html;
+      document.getElementById('quizControls').innerHTML = '';
+    }
+    function answer(choice){
+      const q = quizData[currentQ];
+      const correct = q.correct === choice;
+      const feedback = correct ? 'Correto!' : `Incorreto. Resposta certa: ${q.a[q.correct]}`;
+      if(correct) score++;
+      document.getElementById('score').textContent = score;
+      document.getElementById('questionArea').innerHTML = `<div>${feedback}</div>`;
+      document.getElementById('quizControls').innerHTML = '<button onclick="nextQ()">Próxima</button>';
+    }
+    function nextQ(){ currentQ++; renderQuestion(); }
+
+    // Simulador (hipotético e simplificado)
+    function simulate(type){
+      const out = document.getElementById('simResult');
+      let result = '';
+      if(type==='choque'){
+        // choque: alta chance de estabilizar inflação curto prazo, alto custo social
+        const inf = Math.random() < 0.75 ? 'Queda rápida da inflação (curto prazo)' : 'Inflação continua alta';
+        result = `<strong>Medida de choque</strong>: ${inf}. Possíveis efeitos: forte queda na liquidez, impacto no consumo e no crédito.`;
+      } else if(type==='gradual'){
+        const inf = Math.random() < 0.45 ? 'Inflação desacelera lentamente' : 'Medida insuficiente para estabilizar rápido';
+        result = `<strong>Plano gradual</strong>: ${inf}. Possíveis efeitos: menor choque nas famílias, processo mais longo.`;
+      } else {
+        const inf = Math.random() < 0.5 ? 'Melhora fiscal e confiança' : 'Cortes que geram reação política forte';
+        result = `<strong>Ajuste fiscal</strong>: ${inf}. Possíveis efeitos: redução do déficit mas risco de insatisfação pública.`;
+      }
+      out.innerHTML = result + '<div style="margin-top:8px;color:var(--muted)">Importante: resultados são hipotéticos e simplificados para fins pedagógicos.</div>';
+    }
+
+    // init
+    showPanel('intro');
+  </script>
+</body>
+</html>
